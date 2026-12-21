@@ -51,7 +51,7 @@ jobs:
         run: |
           sudo apt-get update -y
           sudo apt-get install -y gfortran libblas-dev liblapack-dev pkg-config
-          curl -fsSL -o jags.tar.gz "https://downloads.sourceforge.net/project/mcmc-jags/JAGS/5.x/Source/JAGS-${JAGS_VERSION}.tar.gz"
+          curl -fsSL --retry 5 --retry-delay 10 --retry-all-errors -o jags.tar.gz "https://downloads.sourceforge.net/project/mcmc-jags/JAGS/5.x/Source/JAGS-${JAGS_VERSION}.tar.gz"
           mkdir jags-src
           tar -xzf jags.tar.gz -C jags-src --strip-components=1
           (cd jags-src && ./configure --prefix=/usr/local && make -j"$(nproc)" && sudo make install)

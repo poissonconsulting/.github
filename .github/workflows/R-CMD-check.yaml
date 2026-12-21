@@ -87,7 +87,7 @@ jobs:
         run: |
           sudo apt-get update -y
           sudo apt-get install -y gfortran libblas-dev liblapack-dev pkg-config
-          curl -fsSL -o jags.tar.gz "https://downloads.sourceforge.net/project/mcmc-jags/JAGS/5.x/Source/JAGS-${JAGS_VERSION}.tar.gz"
+          curl -fsSL --retry 5 --retry-delay 10 --retry-all-errors -o jags.tar.gz "https://downloads.sourceforge.net/project/mcmc-jags/JAGS/5.x/Source/JAGS-${JAGS_VERSION}.tar.gz"
           mkdir jags-src
           tar -xzf jags.tar.gz -C jags-src --strip-components=1
           (cd jags-src && ./configure --prefix=/usr/local && make -j"$(nproc)" && sudo make install)
@@ -97,14 +97,14 @@ jobs:
       - name: Install JAGS (macOS)
         if: ${{ inputs.jags && runner.os == 'macOS' }}
         run: |
-          curl -fsSL -o jags.pkg "https://downloads.sourceforge.net/project/mcmc-jags/JAGS/5.x/macOS/JAGS-${JAGS_VERSION}-universal.pkg"
+          curl -fsSL --retry 5 --retry-delay 10 --retry-all-errors -o jags.pkg "https://downloads.sourceforge.net/project/mcmc-jags/JAGS/5.x/macOS/JAGS-${JAGS_VERSION}-universal.pkg"
           sudo installer -pkg jags.pkg -target /
           rm jags.pkg
 
       - name: Install JAGS (Windows)
         if: ${{ inputs.jags && runner.os == 'Windows' }}
         run: |
-          curl -fsSL -o jags.exe "https://downloads.sourceforge.net/project/mcmc-jags/JAGS/5.x/Windows/Rtools45/JAGS-${JAGS_VERSION}.exe"
+          curl -fsSL --retry 5 --retry-delay 10 --retry-all-errors -o jags.exe "https://downloads.sourceforge.net/project/mcmc-jags/JAGS/5.x/Windows/Rtools45/JAGS-${JAGS_VERSION}.exe"
           ./jags.exe //S
           rm jags.exe
         shell: bash
