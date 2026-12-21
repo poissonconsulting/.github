@@ -3,7 +3,8 @@
 #   tier=cran        -> macOS+Windows+Ubuntu x {devel,release,oldrel-1}, error_on=warning
 #   tier=important   -> macOS+Windows+Ubuntu-release + Ubuntu-oldrel-1,  error_on=warning
 #   tier=unimportant -> Ubuntu-release only,                              error_on=error  (default)
-# jags=true adds the macOS/Windows JAGS installs (Linux gets JAGS via setup-r-dependencies sysreqs).
+# jags=true installs JAGS 5, which rjags 5 requires (installers on macOS/Windows, built from
+# source on Linux, where the system package is still 4.x).
 # cmdstan=true installs the CmdStan toolchain so tests that fit Stan models via cmdstanr
 # (e.g. through smbr2) can compile and sample during checks. cmdstanr itself must arrive
 # through the package's dependency tree.
@@ -70,6 +71,7 @@ jobs:
       GITHUB_PAT: ${{ inputs.private && secrets.PRIVATE_ACTIONS_PAT || secrets.GITHUB_TOKEN }}
       GOOGLE_MAPS_ELEVATION_API_KEY: ${{ secrets.GOOGLE_MAPS_ELEVATION_API_KEY }}
       R_KEEP_PKG_SOURCE: yes
+      JAGS_VERSION: 5.0.3
     steps:
       - uses: actions/checkout@v7.0.1
 
@@ -78,22 +80,34 @@ jobs:
       - uses: r-lib/actions/setup-tinytex@v2.14.0
         if: ${{ inputs.tex }}
 
+      # The Ubuntu jags system package is 4.x, which rjags 5 rejects, so build from source.
+      # /usr/local precedes the system package for pkg-config and the linker.
+      - name: Install JAGS (Linux)
+        if: ${{ inputs.jags && runner.os == 'Linux' }}
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y gfortran libblas-dev liblapack-dev pkg-config
+          curl -fsSL -o jags.tar.gz "https://downloads.sourceforge.net/project/mcmc-jags/JAGS/5.x/Source/JAGS-${JAGS_VERSION}.tar.gz"
+          mkdir jags-src
+          tar -xzf jags.tar.gz -C jags-src --strip-components=1
+          (cd jags-src && ./configure --prefix=/usr/local && make -j"$(nproc)" && sudo make install)
+          sudo ldconfig
+          rm -r jags.tar.gz jags-src
+
       - name: Install JAGS (macOS)
         if: ${{ inputs.jags && runner.os == 'macOS' }}
         run: |
-          curl -o wjags.pkg -L0 -k --url https://downloads.sourceforge.net/project/mcmc-jags/JAGS/4.x/Mac%20OS%20X/JAGS-4.3.2.pkg
-          sudo installer -pkg wjags.pkg -target /
-          rm wjags.pkg
-
-      - name: Download JAGS (Windows)
-        if: ${{ inputs.jags && runner.os == 'Windows' }}
-        run: (New-Object System.Net.WebClient).DownloadFile('https://github.com/poissonconsulting/jags-win/raw/main/JAGS-4.3.1.exe', 'C:\JAGS-4.3.1.exe')
-        shell: powershell
+          curl -fsSL -o jags.pkg "https://downloads.sourceforge.net/project/mcmc-jags/JAGS/5.x/macOS/JAGS-${JAGS_VERSION}-universal.pkg"
+          sudo installer -pkg jags.pkg -target /
+          rm jags.pkg
 
       - name: Install JAGS (Windows)
         if: ${{ inputs.jags && runner.os == 'Windows' }}
-        run: C:\JAGS-4.3.1.exe /S
-        shell: cmd
+        run: |
+          curl -fsSL -o jags.exe "https://downloads.sourceforge.net/project/mcmc-jags/JAGS/5.x/Windows/Rtools45/JAGS-${JAGS_VERSION}.exe"
+          ./jags.exe //S
+          rm jags.exe
+        shell: bash
 
       - uses: r-lib/actions/setup-r@v2.14.0
         with:
