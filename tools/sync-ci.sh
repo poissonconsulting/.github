@@ -200,6 +200,7 @@ jobs:
   test-coverage:
     uses: $ORG/.github/.github/workflows/test-coverage.yaml@$eng
     with:
+      jags: $jags
       cmdstan: $cmdstan
       tex: $tex
       private: $private
@@ -221,6 +222,7 @@ jobs:
   pkgdown:
     uses: $ORG/.github/.github/workflows/pkgdown.yaml@$eng
     with:
+      jags: $jags
       cmdstan: $cmdstan
       private: $private
     secrets: inherit
@@ -268,6 +270,7 @@ jobs:
   test-coverage:
     uses: $ORG/.github/.github/workflows/test-coverage.yaml@$CANARY_REF
     with:
+      jags: $jags
       cmdstan: $cmdstan
       tex: $tex
       private: $private
@@ -277,6 +280,7 @@ jobs:
       contents: write
     uses: $ORG/.github/.github/workflows/pkgdown.yaml@$CANARY_REF
     with:
+      jags: $jags
       cmdstan: $cmdstan
       private: $private
       deploy: false
