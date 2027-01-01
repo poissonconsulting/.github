@@ -40,7 +40,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
 
-      - uses: r-lib/actions/setup-pandoc@v2.14.0
+      - uses: r-lib/actions/setup-pandoc@v2.14.1
 
       # The Ubuntu jags system package is 4.x, which rjags 5 rejects, so build from source.
       # /usr/local precedes the system package for pkg-config and the linker.
@@ -56,11 +56,11 @@ jobs:
           sudo ldconfig
           rm -r jags.tar.gz jags-src
 
-      - uses: r-lib/actions/setup-r@v2.14.0
+      - uses: r-lib/actions/setup-r@v2.14.1
         with:
           use-public-rspm: true
 
-      - uses: r-lib/actions/setup-r-dependencies@v2.14.0
+      - uses: r-lib/actions/setup-r-dependencies@v2.14.1
         with:
           extra-packages: any::pkgdown, local::.
           needs: website
